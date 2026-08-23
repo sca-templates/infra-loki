@@ -1,0 +1,27 @@
+# Grafana datasource provisioning for Loki (reference copy).
+#
+# The running declaration lives in infra-grafana's provisioning tree; this
+# file documents the contract this stack exposes:
+#
+#   uid:   loki                    ← dashboards reference logs via this uid
+#   url:   http://localhost:3100   ← Grafana runs on the host network too
+#
+# To consume it from the sibling repo, drop it into
+# ../grafana/provisioning/datasources/ with the same content.
+
+apiVersion: 1
+
+datasources:
+  - name: Loki
+    uid: loki
+    type: loki
+    access: proxy
+    url: http://localhost:3100
+    isDefault: false
+    jsonData:
+      derivedFields:
+        # Trace id in log lines links to the Tempo datasource (uid: tempo)
+        - name: TraceID
+          matcherRegex: '"trace_id":\s*"(\w+)"'
+          datasourceUid: tempo
+          url: "$${__value.raw}"
